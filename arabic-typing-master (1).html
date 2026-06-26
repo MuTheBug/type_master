@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>محترف الكتابة العربية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090f;--surf:#101525;--surf2:#171e30;
+  --border:#1e2a42;--border2:#273452;
+  --text:#dde4f5;--text2:#7a8ab0;--text3:#394560;
+  --gold:#f0a500;--gold2:#ffc845;--goldglow:rgba(240,165,0,.4);
+  --ok:#2dce8e;--okbg:rgba(45,206,142,.12);
+  --err:#f05468;--errbg:rgba(240,84,104,.15);
+  --LP:#a855f7;--LR:#3b82f6;--LM:#06b6d4;--LI:#22c55e;
+  --RI:#eab308;--RM:#f97316;--RR:#ef4444;--RP:#ec4899;--TH:#64748b;
+  --sbw:230px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:clamp(14px,1.6vw,16px);}
+body{background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;
+     min-height:100dvh;display:flex;direction:rtl;overflow-x:hidden;}
+#hiddenInput{position:fixed;opacity:0;pointer-events:none;width:1px;height:1px;top:-100px;right:-100px;font-size:16px;}
+.topbar{display:none;position:sticky;top:0;z-index:60;background:var(--surf);
+        border-bottom:1px solid var(--border);padding:10px 14px;align-items:center;gap:10px;}
+.hamburger{background:var(--surf2);border:1px solid var(--border2);border-radius:8px;
+           width:38px;height:38px;display:flex;align-items:center;justify-content:center;
+           cursor:pointer;color:var(--gold);font-size:1.2rem;flex-shrink:0;}
+.topbar-title{font-weight:900;color:var(--gold);font-size:1rem;flex:1;}
+.topbar-prog{font-size:.75rem;color:var(--text2);}
+.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:79;backdrop-filter:blur(2px);}
+.sidebar{width:var(--sbw);min-height:100dvh;background:var(--surf);border-left:1px solid var(--border);
+         display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;position:sticky;top:0;
+         height:100dvh;z-index:80;transition:transform .28s ease;}
+.sb-logo{padding:16px 14px 12px;border-bottom:1px solid var(--border);font-size:.95rem;
+         font-weight:900;color:var(--gold);display:flex;align-items:center;gap:7px;}
+.sb-section{padding:11px 14px 5px;font-size:.65rem;color:var(--text3);font-weight:700;letter-spacing:1.2px;}
+.stage-row{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;cursor:pointer;
+           transition:background .12s;border-right:3px solid transparent;}
+.stage-row:hover{background:var(--surf2);}
+.stage-row.active{border-right-color:var(--gold);background:rgba(240,165,0,.07);}
+.stage-row.done{border-right-color:var(--ok);}
+.stage-row.locked{opacity:.32;cursor:not-allowed;pointer-events:none;}
+.sn{width:22px;height:22px;border-radius:50%;background:var(--surf2);border:1px solid var(--border2);
+    display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:800;
+    color:var(--text2);flex-shrink:0;margin-top:2px;}
+.stage-row.active .sn{background:var(--gold);color:#000;border-color:var(--gold);}
+.stage-row.done .sn{background:var(--ok);color:#000;border-color:var(--ok);}
+.st{flex:1;min-width:0;}
+.st-name{font-size:.78rem;font-weight:700;color:var(--text2);line-height:1.3;}
+.stage-row.active .st-name{color:var(--text);}
+.st-prog{margin-top:4px;display:flex;align-items:center;gap:4px;}
+.pbar{flex:1;height:3px;background:var(--border);border-radius:3px;overflow:hidden;}
+.pbar-f{height:100%;background:var(--ok);transition:width .3s;}
+.pct{font-size:.62rem;color:var(--text3);}
+.sb-reset{margin:6px 12px 4px;padding:6px;border-radius:7px;background:transparent;
+          border:1px solid var(--border2);color:var(--text3);font-family:inherit;font-size:.72rem;
+          cursor:pointer;transition:all .15s;font-weight:600;}
+.sb-reset:hover{border-color:var(--err);color:var(--err);}
+.credits{margin-top:auto;padding:14px 14px 16px;border-top:1px solid var(--border);
+         font-size:.7rem;color:var(--text3);line-height:1.7;}
+.credits .dev-name{color:var(--text2);font-weight:700;}
+.credits a{color:var(--gold);text-decoration:none;}
+.credits a:hover{text-decoration:underline;}
+.main{flex:1;padding:clamp(10px,2vw,20px) clamp(10px,2.2vw,24px) 30px;min-width:0;
+      display:flex;flex-direction:column;gap:clamp(8px,1.4vw,13px);}
+.eye-guide{background:linear-gradient(135deg,rgba(240,165,0,.1),rgba(240,165,0,.04));
+           border:1px solid rgba(240,165,0,.3);border-radius:10px;padding:10px 16px;
+           display:flex;gap:11px;align-items:flex-start;}
+.eg-icon{font-size:1.25rem;flex-shrink:0;}
+.eg-text{font-size:.78rem;line-height:1.65;color:var(--text2);}
+.eg-text strong{color:var(--gold2);}
+.eg-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:1rem;
+          margin-right:auto;flex-shrink:0;padding:0 4px;}
+.eg-close:hover{color:var(--text2);}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;}
+.sh-badge{background:rgba(240,165,0,.12);border:1px solid rgba(240,165,0,.35);color:var(--gold);
+          padding:3px 12px;border-radius:20px;font-size:.72rem;font-weight:700;white-space:nowrap;}
+.sh-title{font-size:clamp(1.1rem,3vw,1.4rem);font-weight:900;}
+.sh-sub{font-size:clamp(.74rem,1.8vw,.83rem);color:var(--text2);flex:1;min-width:140px;}
+.sh-reset{background:transparent;border:1px solid var(--border2);color:var(--text3);padding:5px 13px;
+          border-radius:7px;cursor:pointer;font-size:.73rem;font-family:inherit;font-weight:700;transition:all .15s;}
+.sh-reset:hover{border-color:var(--err);color:var(--err);}
+.nlp{background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:11px 15px;
+     display:flex;gap:13px;align-items:center;flex-wrap:wrap;}
+.nlp-label{font-size:.7rem;color:var(--text3);font-weight:700;white-space:nowrap;}
+.nl-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.lchip{padding:4px 13px;border-radius:7px;font-size:1.1rem;font-weight:700;border:2px solid;}
+.ftags{display:flex;gap:6px;flex-wrap:wrap;}
+.ftag{display:flex;align-items:center;gap:4px;font-size:.71rem;color:var(--text2);
+      background:var(--surf2);padding:3px 9px;border-radius:5px;border:1px solid var(--border);}
+.fdot{width:8px;height:8px;border-radius:50%;}
+.drill-tabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;}
+.dtab{flex:1 0 auto;min-width:84px;padding:8px 10px;background:var(--surf);border:1px solid var(--border);
+      border-radius:9px;cursor:pointer;font-family:inherit;font-size:.72rem;font-weight:700;
+      color:var(--text3);transition:all .12s;text-align:center;line-height:1.3;white-space:nowrap;}
+.dtab:hover{background:var(--surf2);color:var(--text2);}
+.dtab.active{background:rgba(240,165,0,.12);color:var(--gold);border-color:rgba(240,165,0,.4);}
+.dtab.done{background:var(--okbg);color:var(--ok);border-color:rgba(45,206,142,.4);}
+.dtab.done::before{content:'✓ ';}
+.dtab .drq{font-size:.6rem;color:var(--text3);display:block;margin-top:1px;}
+.dtab.active .drq{color:rgba(240,165,0,.6);}
+.dtab.done .drq{color:rgba(45,206,142,.6);}
+.cs-row{display:flex;gap:9px;flex-wrap:wrap;align-items:stretch;}
+.crit-box{background:var(--surf);border:1px solid var(--border);border-radius:9px;padding:8px 13px;
+          display:flex;gap:13px;align-items:center;flex-wrap:wrap;flex:1;min-width:200px;}
+.crit{display:flex;align-items:center;gap:4px;font-size:.76rem;color:var(--text3);}
+.cv{color:var(--gold);font-weight:700;}
+.stats{display:flex;gap:7px;flex-wrap:wrap;}
+.sbox{background:var(--surf);border:1px solid var(--border);border-radius:9px;
+      padding:7px clamp(10px,2vw,16px);text-align:center;min-width:66px;flex:1;}
+.sv{font-size:clamp(1.2rem,3.5vw,1.5rem);font-weight:900;color:var(--gold);line-height:1;}
+.sl{font-size:.62rem;color:var(--text3);margin-top:2px;}
+.tp{background:var(--surf);border:1px solid var(--border);border-radius:13px;
+    padding:clamp(16px,3vw,24px) clamp(16px,3vw,26px);position:relative;min-height:90px;cursor:text;}
+.td{font-size:clamp(1.15rem,4.4vw,1.85rem);line-height:2.5;direction:rtl;text-align:right;
+    font-weight:600;word-break:break-word;user-select:none;}
+.ch{color:var(--text3);}
+.ch.ok{color:var(--ok);}
+.ch.er{color:var(--err);background:var(--errbg);border-radius:3px;}
+.ch.cur{color:var(--text);background:rgba(240,165,0,.18);border-radius:3px;
+        outline:1.5px solid var(--gold);animation:blink 1s ease-in-out infinite;}
+@keyframes blink{0%,100%{box-shadow:none;}50%{box-shadow:0 0 12px 5px var(--goldglow);}}
+.pb{background:var(--surf2);border-radius:3px;height:4px;margin-top:14px;overflow:hidden;}
+.pf{background:linear-gradient(90deg,var(--gold),var(--gold2));height:100%;width:0%;transition:width .15s;border-radius:3px;}
+.overlay{position:absolute;inset:0;background:rgba(7,9,15,.9);display:flex;flex-direction:column;
+         align-items:center;justify-content:center;border-radius:13px;backdrop-filter:blur(5px);
+         cursor:pointer;gap:6px;z-index:3;padding:14px;}
+.ov-main{font-size:clamp(.9rem,2.5vw,1rem);font-weight:700;color:var(--gold);text-align:center;}
+.ov-sub{font-size:clamp(.72rem,2vw,.78rem);color:var(--text3);max-width:520px;text-align:center;line-height:1.6;}
+.fi-bar{background:var(--surf);border:1px solid var(--border);border-radius:8px;padding:8px 13px;
+        display:flex;align-items:center;gap:8px;font-size:clamp(.74rem,2vw,.8rem);color:var(--text2);flex-wrap:wrap;}
+.fi-label{color:var(--text3);font-size:.72rem;}
+.kbw{background:var(--surf);border:1px solid var(--border);border-radius:13px;
+     padding:clamp(8px,1.5vw,13px) clamp(5px,1vw,10px);direction:ltr;overflow:hidden;}
+.kb-legend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:9px;direction:rtl;}
+.kbl-item{display:flex;align-items:center;gap:3px;font-size:.62rem;color:var(--text2);}
+.kbl-dot{width:8px;height:8px;border-radius:2px;}
+.krow{display:flex;gap:clamp(2px,.6vw,4px);margin-bottom:clamp(2px,.6vw,4px);justify-content:center;}
+.key{background:var(--surf2);border:1px solid var(--border);border-radius:6px;
+     width:clamp(23px,6.4vw,45px);height:clamp(30px,7vw,43px);display:flex;align-items:center;
+     justify-content:center;font-size:clamp(.65rem,2.2vw,.98rem);font-weight:700;font-family:inherit;
+     color:var(--text3);transition:all .09s;user-select:none;position:relative;cursor:pointer;}
+.key[data-state="learned"]{opacity:.7;}
+.key[data-state="new"]{opacity:1;box-shadow:0 0 0 1.5px currentColor;}
+.key[data-state="unlearned"]{opacity:.16;}
+.key.nxt{transform:translateY(-3px) scale(1.1);z-index:3;box-shadow:0 0 18px 6px var(--goldglow)!important;
+         background:var(--gold)!important;color:#000!important;border-color:var(--gold2)!important;opacity:1!important;}
+.key.fok{animation:fok .22s ease;}
+.key.fer{animation:fer .22s ease;}
+@keyframes fok{50%{background:rgba(45,206,142,.45);}}
+@keyframes fer{50%{background:rgba(240,84,104,.45);}}
+.key.spc{width:clamp(90px,32vw,216px);font-size:clamp(.6rem,1.8vw,.7rem);}
+.key.bump::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+                 width:6px;height:3px;background:currentColor;border-radius:2px;opacity:.6;}
+.main-footer{text-align:center;font-size:.7rem;color:var(--text3);padding-top:6px;line-height:1.7;}
+.main-footer .dev-name{color:var(--text2);font-weight:700;}
+.main-footer a{color:var(--gold);text-decoration:none;}
+.main-footer a:hover{text-decoration:underline;}
+.roverlay{position:fixed;inset:0;background:rgba(7,9,15,.93);display:flex;align-items:center;
+          justify-content:center;z-index:200;backdrop-filter:blur(8px);padding:14px;}
+.rcard{background:var(--surf);border:2px solid var(--border);border-radius:17px;
+       padding:clamp(22px,4vw,30px) clamp(18px,3.5vw,28px);text-align:center;max-width:440px;
+       width:100%;direction:rtl;max-height:92dvh;overflow-y:auto;
+       animation:cardIn .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes cardIn{from{transform:translateY(28px) scale(.96);opacity:0;}to{transform:none;opacity:1;}}
+.rcard.pass{border-color:var(--ok);}
+.rcard.fail{border-color:var(--err);}
+.ri{font-size:2.6rem;margin-bottom:6px;}
+.rt{font-size:clamp(1.2rem,4vw,1.45rem);font-weight:900;margin-bottom:4px;}
+.rt.pass{color:var(--ok);}.rt.fail{color:var(--err);}
+.rstats{display:flex;gap:12px;justify-content:center;margin:13px 0;flex-wrap:wrap;}
+.rsi .rv{font-size:1.25rem;font-weight:700;}
+.rsi .rl{font-size:.66rem;color:var(--text3);margin-top:1px;}
+.rsi .rbest{font-size:.6rem;color:var(--gold);margin-top:1px;}
+.rmsg{font-size:.83rem;color:var(--text2);margin-bottom:14px;line-height:1.7;}
+.problem-keys{background:var(--surf2);border:1px solid var(--border);border-radius:10px;padding:11px 14px;margin-bottom:14px;}
+.pk-title{font-size:.72rem;color:var(--text3);font-weight:700;margin-bottom:8px;}
+.pk-chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
+.pk-chip{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--errbg);
+         border:1px solid rgba(240,84,104,.35);border-radius:7px;padding:4px 11px;}
+.pk-chip .pk-l{font-size:1.15rem;font-weight:700;color:var(--err);}
+.pk-chip .pk-n{font-size:.6rem;color:var(--text3);}
+.rbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.btn{padding:9px 19px;border-radius:8px;font-size:.86rem;font-weight:700;cursor:pointer;
+     font-family:inherit;transition:all .14s;border:none;}
+.btn-p{background:var(--gold);color:#000;}
+.btn-p:hover{background:var(--gold2);transform:scale(1.03);}
+.btn-g{background:transparent;color:var(--text2);border:1px solid var(--border2);}
+.btn-g:hover{border-color:var(--gold);color:var(--gold);}
+.hidden{display:none!important;}
+@media(max-width:768px){
+  .topbar{display:flex;}
+  .sidebar{position:fixed;top:0;right:0;transform:translateX(100%);box-shadow:-8px 0 30px rgba(0,0,0,.5);}
+  .sidebar.open{transform:translateX(0);}
+  .scrim.show{display:block;}
+  .eye-guide{padding:9px 13px;}
+  .kb-legend{display:none;}
+}
+@media(max-width:480px){
+  .sh-reset{display:none;}
+  .td{line-height:2.2;}
+  .nlp{padding:9px 12px;gap:9px;}
+  .crit-box{font-size:.7rem;gap:9px;}
+  .fi-bar{font-size:.72rem;}
+}
+@media(max-width:360px){.key{border-radius:4px;}.sbox{min-width:58px;padding:6px 8px;}}
+@media(min-width:1500px){.main{max-width:1300px;margin:0 auto;}}
+@media(max-height:520px) and (orientation:landscape){
+  .eye-guide,.nlp,.fi-bar{display:none;}.td{line-height:1.9;}
+}
+</style>
+</head>
+<body>
+<input id="hiddenInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" lang="ar">
+<div class="topbar">
+  <div class="hamburger" id="hamburger">☰</div>
+  <div class="topbar-title">⌨️ محترف العربية</div>
+  <div class="topbar-prog" id="topbarProg"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sb-logo">⌨️ محترف العربية</div>
+  <div class="sb-section">المراحل</div>
+  <div id="sidebarStages"></div>
+  <div class="credits">تطوير<span class="dev-name"> مهند وليد حسون</span><br><a href="mailto:bugmuha@gmail.com">bugmuha@gmail.com</a></div>
+</aside>
+<main class="main">
+  <div class="eye-guide" id="eyeGuide">
+    <span class="eg-icon">👁️</span>
+    <div class="eg-text"><strong>إلى أين تنظر؟</strong> انظر دائماً إلى <strong>النص</strong> — لا إلى لوحة المفاتيح ولا إلى يديك. اللوحة على الشاشة مرجعٌ مؤقت؛ هدفك حفظ مواضع الأصابع <strong>عضلياً</strong> دون النظر.</div>
+    <button class="eg-close" onclick="document.getElementById('eyeGuide').classList.add('hidden')">✕</button>
+  </div>
+  <div class="sh">
+    <span class="sh-badge" id="shBadge">المرحلة ١</span>
+    <span class="sh-title" id="shTitle">المرساة</span>
+    <span class="sh-sub" id="shSub"></span>
+    <button class="sh-reset" onclick="resetCurrentStage()">↺ إعادة ضبط</button>
+  </div>
+  <div class="nlp" id="nlp">
+    <span class="nlp-label">أحرف جديدة:</span>
+    <div class="nl-chips" id="nlChips"></div>
+    <div class="ftags" id="ftags"></div>
+  </div>
+  <div class="drill-tabs" id="drillTabs"></div>
+  <div class="cs-row">
+    <div class="crit-box" id="critBox"></div>
+    <div class="stats">
+      <div class="sbox"><div class="sv" id="sWPM">٠</div><div class="sl">ك/دقيقة</div></div>
+      <div class="sbox"><div class="sv" id="sAcc">١٠٠٪</div><div class="sl">الدقة</div></div>
+      <div class="sbox"><div class="sv" id="sTime">٠:٠٠</div><div class="sl">الوقت</div></div>
+      <div class="sbox"><div class="sv" id="sErr">٠</div><div class="sl">أخطاء</div></div>
+    </div>
+  </div>
+  <div class="tp" id="textPanel">
+    <div class="td" id="td" dir="rtl"></div>
+    <div class="pb"><div class="pf" id="pf"></div></div>
+    <div class="overlay" id="overlay">
+      <span class="ov-main">🚀 اضغط أي مفتاح للبدء</span>
+      <span class="ov-sub" id="ovSub"></span>
+    </div>
+  </div>
+  <div class="fi-bar">
+    <span class="fi-label">الإصبع التالي:</span>
+    <span id="fiName" style="font-weight:700">—</span>
+    <span id="fiHand" style="font-size:.72rem;color:var(--text3)"></span>
+  </div>
+  <div class="kbw">
+    <div class="kb-legend" id="kbLegend"></div>
+    <div id="keyboard"></div>
+  </div>
+  <div class="main-footer">تطوير <span class="dev-name">مهند وليد حسون</span> — <a href="mailto:bugmuha@gmail.com">bugmuha@gmail.com</a></div>
+</main>
+<div class="roverlay hidden" id="roverlay">
+  <div class="rcard" id="rcard">
+    <div class="ri" id="ri">🏆</div>
+    <div class="rt" id="rt">أحسنت!</div>
+    <div class="rstats">
+      <div class="rsi"><div class="rv" id="rWPM">0</div><div class="rl">ك/دقيقة</div><div class="rbest" id="rWPMbest"></div></div>
+      <div class="rsi"><div class="rv" id="rAcc">100%</div><div class="rl">الدقة</div><div class="rbest" id="rAccbest"></div></div>
+      <div class="rsi"><div class="rv" id="rTime">0:00</div><div class="rl">الوقت</div></div>
+      <div class="rsi"><div class="rv" id="rErr">0</div><div class="rl">أخطاء</div></div>
+    </div>
+    <div class="problem-keys hidden" id="problemKeys">
+      <div class="pk-title">🎯 أحرف تحتاج تدريباً أكثر:</div>
+      <div class="pk-chips" id="pkChips"></div>
+    </div>
+    <div class="rmsg" id="rmsg"></div>
+    <div class="rbtns">
+      <button class="btn btn-g" onclick="retry()">↩ إعادة</button>
+      <button class="btn btn-p hidden" id="btnNextDrill" onclick="nextDrill()">التمرين التالي ←</button>
+      <button class="btn btn-p hidden" id="btnNextStage" onclick="nextStage()">المرحلة التالية ←</button>
+    </div>
+  </div>
+</div>
+<script>
+const FI={LP:{label:'الخنصر الأيسر',color:'var(--LP)',hand:'اليد اليسرى'},LR:{label:'البنصر الأيسر',color:'var(--LR)',hand:'اليد اليسرى'},LM:{label:'الوسطى اليسرى',color:'var(--LM)',hand:'اليد اليسرى'},LI:{label:'السبابة اليسرى',color:'var(--LI)',hand:'اليد اليسرى'},RI:{label:'السبابة اليمنى',color:'var(--RI)',hand:'اليد اليمنى'},RM:{label:'الوسطى اليمنى',color:'var(--RM)',hand:'اليد اليمنى'},RR:{label:'البنصر الأيمن',color:'var(--RR)',hand:'اليد اليمنى'},RP:{label:'الخنصر الأيمن',color:'var(--RP)',hand:'اليد اليمنى'},TH:{label:'الإبهام',color:'var(--TH)',hand:'كلتا اليدين'}};
+const KF={'ض':'LP','ش':'LP','ئ':'LP','ص':'LR','س':'LR','ء':'LR','ث':'LM','ي':'LM','ؤ':'LM','ق':'LI','ف':'LI','ل':'LI','ب':'LI','ر':'LI','لا':'LI','غ':'RI','ع':'RI','ا':'RI','ت':'RI','ى':'RI','ة':'RI','ه':'RM','ن':'RM','و':'RM','خ':'RR','م':'RR','ز':'RR','ح':'RP','ج':'RP','د':'RP','ك':'RP','ط':'RP','ظ':'RP',' ':'TH'};
+const KB_ROWS=[['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج','د'],['ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط'],['ئ','ء','ؤ','ر','لا','ى','ة','و','ز','ظ'],['SPACE']];
+const BUMP=['ب','ت'];
+const STAGES=[
+ {id:1,title:'المرساة',sub:'النتوءان ب و ت — منطلق كل شيء',newLetters:['ب','ت'],fingers:['LI','RI'],intro:'ضع السبابة اليسرى على ب واليمنى على ت. هذان النتوءان هما بيتك.',drills:[
+  {lbl:'عزل الحرف',acc:85,wpm:0,txt:'ب ت ب ت ب ب ت ت ب ت ب ت ت ب ب ت ب ت ب ب ت ب ت ت ب ت ب ت ب ت ت ب ب ت'},
+  {lbl:'ثنائيات',acc:88,wpm:0,txt:'بت تب بت تب بب تت بت تب بب تت بت تب تب بت بب تت بت تب بب تت بت تب'},
+  {lbl:'كلمات قصيرة',acc:90,wpm:8,txt:'بت تب بتب تبت تب بت بتب تبت بت تب بتب تب تبت بت بتب تبت تب بت بتب'},
+  {lbl:'كلمات متوسطة',acc:92,wpm:12,txt:'بتبت تبتب ببتت تتبب بتتب تببت ببتب تتبت بتبب تبتت ببتت تبتب بتبت'},
+  {lbl:'جمل قصيرة',acc:93,wpm:16,txt:'بت بت تب بت بتب تب تبت بت تب بتب تبت بت بب تت بت تب بتب بت تب'},
+  {lbl:'جمل متوسطة',acc:94,wpm:20,txt:'بتب تبت بت تب بتب تبت بت تب بب تت بتب تبت بت بتب تب بتب تبت بت تب'},
+  {lbl:'فقرة',acc:95,wpm:25,txt:'بت تب بتب تبت بت تب بب تت بتب تبت تب بت بتب تبت بت تب بتب تبت تب بتب بت تب بتب تبت بت تب'}]},
+ {id:2,title:'السبابتان',sub:'السبابة تمتد — ل و ا',newLetters:['ل','ا'],fingers:['LI','RI'],intro:'السبابة اليسرى تتحرك إلى ل واليمنى إلى ا. ارجع فوراً للنتوء بعد كل ضغطة.',drills:[
+  {lbl:'عزل الحرف',acc:85,wpm:0,txt:'ل ا ل ا ب ل ت ا ل ا ت ب ل ا ب ت ل ا ل ب ا ت ل ا ب ل ت ا ب ا ل ت ا ل'},
+  {lbl:'ثنائيات',acc:88,wpm:0,txt:'لا ال لب بل تل لت اب با لا ال لب بل تل لت اب با لا ال بل لا ال لب تل'},
+  {lbl:'كلمات قصيرة',acc:90,wpm:10,txt:'لب اب تل بال تاب لبا اتل بات لبت اتب لبا بات تاب لب اب تل بال اتل'},
+  {lbl:'كلمات متوسطة',acc:92,wpm:14,txt:'الباب بلال تبال لبات اتلب بالت لابت بتال الباب بلال لبات تبال اتلب'},
+  {lbl:'جمل قصيرة',acc:93,wpm:18,txt:'بات الاب تاب بلا لبا اتل الباب بات تاب لب الاب بلا لبا اتل بات تاب'},
+  {lbl:'جمل متوسطة',acc:94,wpm:22,txt:'الباب لبا اتل بات تاب الاب بلا لبات تاب لب الباب بات بلا اتل تاب الاب'},
+  {lbl:'فقرة',acc:95,wpm:26,txt:'بات الاب لبا تاب بلا الباب اتل لبات تاب لب بات الاب بلا لبا اتل الباب بات تاب لبات الاب بلا'}]},
+ {id:3,title:'الوسطيان',sub:'الوسطى اليسرى ي — الوسطى اليمنى ن',newLetters:['ي','ن'],fingers:['LM','RM'],intro:'الوسطى اليسرى إلى ي واليمنى إلى ن. أحرف عالية التردد في العربية.',drills:[
+  {lbl:'عزل الحرف',acc:85,wpm:0,txt:'ي ن ي ن ب ي ت ن ل ي ا ن ب ن ت ي ل ن ا ي ب ن ت ي ل ن ي ن ب ت ي ن ل ا'},
+  {lbl:'ثنائيات',acc:88,wpm:0,txt:'ين ني يب بي تي يت نل لن ان نا ين ني تي يت بي يب نا ان لن نل ين ني'},
+  {lbl:'كلمات قصيرة',acc:90,wpm:10,txt:'بيت تين نيل ليل بني نبي بنت تبن نيب بيا نتل لين بيت تين نيل بني نبي'},
+  {lbl:'كلمات متوسطة',acc:92,wpm:15,txt:'بيان نبيل لبني تبني نيابل بيانل لينات نبيلا بيانل تبني نيابل لبني'},
+  {lbl:'جمل قصيرة',acc:93,wpm:19,txt:'بنيت بيتا بالليل نيل الليل بيان تبني البنت البيت ليل بلا نيل بيت'},
+  {lbl:'جمل متوسطة',acc:94,wpm:23,txt:'البيت بيان النيل ليلى تبني البنت الليل بنيت بيتا بالليل نيل بنت بيان'},
+  {lbl:'فقرة',acc:95,wpm:27,txt:'بنيت بيتا جميلا بالقرب من النيل الليل ليل بيان تبني البنت البيت بالتعب بيان النيل بنيت ليل بيت النبي'}]},
+ {id:4,title:'البنصران',sub:'البنصر الأيسر س — البنصر الأيمن م',newLetters:['س','م'],fingers:['LR','RR'],intro:'البنصر الأيسر إلى س والأيمن إلى م. لاحظ توازن الضغط بين الإصبعين.',drills:[
+  {lbl:'عزل الحرف',acc:85,wpm:0,txt:'س م س م ن س ي م ل س ت م ب س ا م س م ن ي س م ل ت س م ا ب س م ن'},
+  {lbl:'ثنائيات',acc:88,wpm:0,txt:'سم مس سن نس يس سي مل لم تم مت بس سب ام ما سم مس سن نس مل لم'},
+  {lbl:'كلمات قصيرة',acc:90,wpm:11,txt:'سلم نسم ماس سنم مسن تسم نمس ملس بسم تنم لسم سمن تيم سلم نسم ماس'},
+  {lbl:'كلمات متوسطة',acc:92,wpm:15,txt:'سليم نسيم ماسل سنابل بسملة منامس سلامي مسيلي سمنات ملابس تسليم'},
+  {lbl:'جمل قصيرة',acc:93,wpm:19,txt:'سلام يا نسيم سليم في المسيل ملابس السباحة ماسم تسليم السلام'},
+  {lbl:'جمل متوسطة',acc:94,wpm:23,txt:'سليم يسلم على نسيم بسلامة الملابس التسليم سلام نسيم المسيل سليم'},
+  {lbl:'فقرة',acc:96,wpm:28,txt:'سلام يا نسيم الليل سليم في بيت الاسرة ملابس السباحة بالمسيل تسليم السلام بالنسيم سليم يبسم للناس'}]},
+ {id:5,title:'الصف الرئيسي ✓',sub:'الخناصر تكمل الصف — ش و ك و ط',newLetters:['ش','ك','ط'],fingers:['LP','RP'],intro:'الخنصر الأيسر على ش والأيمن على ك وط. الصف الرئيسي مكتمل الآن!',drills:[
+  {lbl:'عزل الحرف',acc:85,wpm:0,txt:'ش ك ط ش ك ط س ش م ك ن ط ب ش ا ك ي ط ل ش ك ط م س ش ن ك ط'},
+  {lbl:'ثنائيات',acc:88,wpm:0,txt:'شك كش طش شط كط طك شس سش مك كم نط طن شا اش كب بك طي يط'},
+  {lbl:'كلمات قصيرة',acc:90,wpm:12,txt:'شمس كتب طين سكن مكان شان كلب طبل شكل كسب طيب شكن كبت طلب'},
+  {lbl:'كلمات متوسطة',acc:92,wpm:16,txt:'شمسية كتاب طبيعة سكان مكتبة شباب كلمات طبيب شاملة كتابة طينية'},
+  {lbl:'جمل قصيرة',acc:94,wpm:20,txt:'الشمس تسكن المكان كتبت اسمك كلامك طيب مكتبة الشباب شاملة للكتب'},
+  {lbl:'جمل متوسطة',acc:95,wpm:24,txt:'كتبت في المكتبة شمس الليل ساكن الطبيب كلامه طيب سكان الشاملة كتابك'},
+  {lbl:'فقرة',acc:96,wpm:28,txt:'الشمس تسطع على المكان الساكن كتبت اسمك في الكتاب الكبير الطبيب الشامل كلامه طيب سكان المكتبة يتعلمون كتابة الشعر'}]},
+ {id:6,title:'الصف العلوي الأيمن',sub:'الوسطى ه — البنصر خ — الخنصر ح ج د',newLetters:['ه','خ','ح','ج','د'],fingers:['RM','RR','RP'],intro:'أصابع اليمنى ترتفع: الوسطى إلى ه، البنصر إلى خ، الخنصر إلى ح ثم ج ود.',drills:[
+  {lbl:'عزل الحرف',acc:85,wpm:0,txt:'ه خ ح ج د ه ه خ ح ج د خ ه ح د ج ه خ ك ه ن خ ي ح م ه ج ا د ل ه'},
+  {lbl:'ثنائيات',acc:88,wpm:0,txt:'هن نه خل لخ حم مح جب بج دت تد ها اه خي يخ حس سح جا اج دل لد'},
+  {lbl:'كلمات قصيرة',acc:90,wpm:12,txt:'هنا دار جبل حجم خيل هدي جمل دكن حكم خلج هجم دلج حبل جهل دار'},
+  {lbl:'كلمات متوسطة',acc:92,wpm:17,txt:'جميل دكان هيكل خليل حكيم دمشق هناك جمال خيام حنين دكاكين جهاد'},
+  {lbl:'جمل قصيرة',acc:94,wpm:21,txt:'هناك خيل بالمخيم الطبيب الحكيم جمال الدار خليل في الدكان الكبير'},
+  {lbl:'جمل متوسطة',acc:95,wpm:25,txt:'جهاد الحياة جميل هناك دار كبيرة للخيل الحكيم جلس في الخيمة الدكان'},
+  {lbl:'فقرة',acc:96,wpm:29,txt:'هناك دار جميلة للخيل بجانب الجبل الكبير الحكيم خليل جلس في خيمته يحكي للناس جهاد الاجداد وحنين الديار الجميلة'}]},
+ {id:7,title:'السبابتان للأعلى',sub:'السبابة اليمنى ع غ — اليسرى ف ق',newLetters:['ع','غ','ف','ق'],fingers:['LI','RI'],intro:'السبابة اليمنى ترتفع لـ ع وغ واليسرى لـ ف وق. أحرف قوية للغة.',drills:[
+  {lbl:'عزل الحرف',acc:85,wpm:0,txt:'ع غ ف ق ع ع غ ف ق غ ع ف ق ا ع ل غ ن ف م ق ي ع ك غ ت ف ب ق س ع'},
+  {lbl:'ثنائيات',acc:88,wpm:0,txt:'عل لع غن نغ فت تف قب بق عا اع غي يغ فس سف قل لق عم مع غل لغ'},
+  {lbl:'كلمات قصيرة',acc:90,wpm:13,txt:'علم قلب فتح غاب عقل فطن قمح غيم فهم عشق نغم قدم فجر غلب'},
+  {lbl:'كلمات متوسطة',acc:92,wpm:17,txt:'عالم قلوب فتوح غيوم عقول فطنة قمحية غيمة فاهم عاشق نغمات قديم'},
+  {lbl:'جمل قصيرة',acc:94,wpm:21,txt:'العلم فتح العقل عشق الحق قلب الشعب يغني الفطن يتعلم غيم العلم'},
+  {lbl:'جمل متوسطة',acc:95,wpm:25,txt:'العالم يتعلم القيم الفاضلة عقل الفطن يغني بالنغم الجميل فتح العلم'},
+  {lbl:'فقرة',acc:96,wpm:30,txt:'العلم نور يضيء العقل الفطن يعشق المعرفة ويغني بنغمات الفهم قلوب الناس تتفتح على الحق والعدل فتح الله علينا'}]},
+ {id:8,title:'الخنصر الأيمن للأعلى',sub:'الخنصر يرتفع — ج و د',newLetters:['ج','د'],fingers:['RP'],intro:'الخنصر الأيمن يمتد للأعلى إلى ج ثم د. تذكر أن الخنصر أضعف الأصابع.',drills:[
+  {lbl:'عزل الحرف',acc:85,wpm:0,txt:'ج د ج د د ج ه ج خ د ك ج ن د م ج ا د ل ج د ش ج د ع ج د ف ج د ق'},
+  {lbl:'ثنائيات',acc:88,wpm:0,txt:'جم مج دن ند جل لج دك كد جا اج دت تد جس سج دم مد جه هج دل لد'},
+  {lbl:'كلمات قصيرة',acc:90,wpm:13,txt:'جمل دار جهد دجن جلد دجاج جدل دخل جبن دكن جنس دبل جلا دار'},
+  {lbl:'كلمات متوسطة',acc:92,wpm:17,txt:'جميل دكان جهاد دمشق جمال دراسة جبال دفاع جلال دقيقة جديد دكتور'},
+  {lbl:'جمل قصيرة',acc:94,wpm:22,txt:'الجمال بالعمل جهاد النفس عمل جميل دكان الخير جديد دمشق جلال'},
+  {lbl:'جمل متوسطة',acc:95,wpm:26,txt:'جهاد النفس عمل جميل الدكتور الجديد جلس في دمشق يدرس جبال الشام'},
+  {lbl:'فقرة',acc:96,wpm:30,txt:'الجمال الحقيقي في جهاد النفس دمشق مدينة الياسمين يجلس الدكتور الجديد في الجبال يدرس جبل الشيخ الدائم الجليد الجميل'}]},
+ {id:9,title:'الصف العلوي الأيسر',sub:'خنصر ض — بنصر ص — وسطى ث',newLetters:['ض','ص','ث'],fingers:['LP','LR','LM'],intro:'خنصر اليسرى إلى ض، بنصرها إلى ص، ووسطاها إلى ث. أصابع صعبة تحتاج تمريناً.',drills:[
+  {lbl:'عزل الحرف',acc:85,wpm:0,txt:'ض ص ث ض ض ص ث ص ض ث ع ض ل ص ا ث م ض ن ص ث ي ض ك ص ث ت ض ب ص'},
+  {lbl:'ثنائيات',acc:88,wpm:0,txt:'ضح حض صب بص ثم مث ضل لض صن نص ثب بث ضا اض صت تص ثن نث ضس سض'},
+  {lbl:'كلمات قصيرة',acc:90,wpm:13,txt:'ضحك صبر ثمن صادق ضابط ثقيل صمت ثبات ضغط صبح ضرب صخر ثعلب'},
+  {lbl:'كلمات متوسطة',acc:92,wpm:17,txt:'ضحكات صبور ثمنية صادقون ضباط ثقيلة صامت ثابت ضغوطات صباحية'},
+  {lbl:'جمل قصيرة',acc:94,wpm:22,txt:'الصمت ثمن الضحك الصادق ثبت في الصف الضابط ثقيل الثبات صدق'},
+  {lbl:'جمل متوسطة',acc:95,wpm:26,txt:'الصبر ثمين وضحكات الصادقين ثابتة الضباط صبروا ثمن الثبات صدق'},
+  {lbl:'فقرة',acc:96,wpm:30,txt:'الصبر الجميل ثمنه غال الضحك الصادق يثبت الثقة الصادقون ضباط الحق ثبتوا على المبدأ ضغوط الحياة لا تكسر الصابرين'}]},
+ {id:10,title:'الصف السفلي الأيمن',sub:'و ى ة ز ظ — اليمنى تنزل',newLetters:['و','ى','ة','ز','ظ'],fingers:['RI','RM','RR','RP'],intro:'أصابع اليمنى تنزل. ى وة للسبابة، و للوسطى، ز للبنصر، ظ للخنصر.',drills:[
+  {lbl:'عزل الحرف',acc:85,wpm:0,txt:'و ة ى ز ظ و و ة ى ز ظ ة و ى ظ ز ا و ل ة ن ى م ز ك ظ ت و ب ة'},
+  {lbl:'ثنائيات',acc:88,wpm:0,txt:'وق قو ةل لة ىن نى زم مز ظه هظ وس سو ةب بة ىت تى زل لز ظا اظ'},
+  {lbl:'كلمات قصيرة',acc:90,wpm:13,txt:'وطن زمن ظلم وجه زهرة ولد ظهر وقت زيت ظبي وادي زكاة ظلال وقف'},
+  {lbl:'كلمات متوسطة',acc:92,wpm:17,txt:'وطني زمانة ظلمات وجوه زهرات ولدان ظهور وقوف زيتون ظبيان'},
+  {lbl:'جمل قصيرة',acc:94,wpm:22,txt:'الوطن زمان الظلم ولى وجه الزمان الحياة فكرة وزهرة وجدت'},
+  {lbl:'جمل متوسطة',acc:95,wpm:26,txt:'وطني زمانه ظلم ولى وجه الزمان ولدانه يزرعون الزيتون ظهر الوادي'},
+  {lbl:'فقرة',acc:96,wpm:30,txt:'وطني الحبيب زمانك جميل ظلم الليل ولى وجه الفجر زهرات الوادي تفوح الولدان يزرعون الزيتون ويظهر الوادي بهيا'}]},
+ {id:11,title:'الصف السفلي الأيسر',sub:'ر لا ئ ء ؤ — اليسرى تنزل',newLetters:['ر','لا','ئ','ء','ؤ'],fingers:['LI','LP','LR','LM'],intro:'السبابة اليسرى إلى ر ولا، الخنصر إلى ئ، البنصر إلى ء، الوسطى إلى ؤ.',drills:[
+  {lbl:'عزل الحرف',acc:85,wpm:0,txt:'ر ء ئ ؤ لا ر ر ء ئ ؤ لا ء ر ئ لا ؤ ا ر ل ء ن ئ م ؤ ت ر ب ء ي ئ'},
+  {lbl:'ثنائيات',acc:88,wpm:0,txt:'رن نر ءل لء ئب بئ ؤت تؤ لاك كلا رم مر ءا اء ئس سئ ؤن نؤ رل لر'},
+  {lbl:'كلمات قصيرة',acc:90,wpm:13,txt:'رجل لا ذئب رواية ريح راية رفيع جريء رسالة ريف رجاء شريف'},
+  {lbl:'كلمات متوسطة',acc:92,wpm:17,txt:'رسالة جريئة رواية طويلة لا شيء رياح الشمال ريف الشام رجاء'},
+  {lbl:'جمل قصيرة',acc:94,wpm:22,txt:'لا شيء يعلو فوق الوطن رجل شريف سال عن الحقيقة الرياح لا تنسى'},
+  {lbl:'جمل متوسطة',acc:95,wpm:26,txt:'رسالة جريئة لا تنسى الرياح ريف الشام رجاء الوطن الشريف لا يضيع'},
+  {lbl:'فقرة',acc:96,wpm:30,txt:'لا شيء يعلو فوق حب الوطن رجل شريف أرسل رسالة جريئة الرياح لا تنسى الديار ريف الشام جميل والرجوع إليه رجاء كل غريب'}]},
+ {id:12,title:'الإتقان الكامل ★',sub:'لوحة المفاتيح بأكملها — نصوص أدبية',newLetters:[],fingers:[],intro:'كل الأحرف بين يديك. عيناك على النص فقط. لا تنظر إلى لوحة المفاتيح.',drills:[
+  {lbl:'مراجعة الصفوف',acc:92,wpm:22,txt:'الصبر مفتاح الفرج والعمل الجاد طريق النجاح صادق في وعده جميل في خلقه'},
+  {lbl:'نص ثقافي',acc:93,wpm:25,txt:'في قلب الصحراء تنبت زهرة الصبر وعلى شواطئ البحر تغني طيور الحرية الجميلة'},
+  {lbl:'نص أدبي',acc:94,wpm:27,txt:'الوطن ليس أرضا فحسب بل هو عبق الأجداد ونغمة الأم الحنون وصوت المعلم الصادق'},
+  {lbl:'جمل فصيحة',acc:95,wpm:29,txt:'العلم نور يضيء الظلام والجهل ظلام يطفئ الأرواح الصبر جميل والثقة بالله أجمل'},
+  {lbl:'نص طويل ١',acc:95,wpm:30,txt:'دمشق مدينة الياسمين تجلس بين الجبال والسهول تحمل في أزقتها ذاكرة الحضارة وعطر الزهور الجبلية'},
+  {lbl:'نص طويل ٢',acc:96,wpm:32,txt:'من تعلم الصبر أتقن فن الحياة ومن أتقن الكتابة فتح نافذة على العالم اقرأ وتعلم واكتب ولا تتوقف عن الطموح'},
+  {lbl:'الاختبار النهائي',acc:97,wpm:35,txt:'الكتابة السليمة تعكس عقلا منظما وفكرا واضحا تعلمت اليوم أن الإتقان يحتاج صبرا وتكرارا والآن أصابعك تعرف طريقها دون أن تنظر إليها'}]},
+];
+let curS=0,curD=0,charIdx=0,errors=0,typed=0,startTime=null,timerInt=null,active=false,done=false,missMap={},progress={},best={};
+function saveAll(){try{localStorage.setItem('artyping_v6',JSON.stringify({progress,best,curS,curD}));}catch(e){}}
+function loadAll(){try{const d=JSON.parse(localStorage.getItem('artyping_v6')||'null');if(d){progress=d.progress||{};best=d.best||{};curS=d.curS||0;curD=d.curD||0;}}catch(e){}STAGES.forEach((_,i)=>{if(!progress[i])progress[i]=Array(7).fill(false);});}
+const unlocked=i=>i===0||(progress[i-1]||[]).every(v=>v);
+const sDone=i=>(progress[i]||[]).every(v=>v);
+const sPct=i=>{const p=progress[i]||[];return Math.round(p.filter(v=>v).length/p.length*100);};
+function buildSidebar(){const el=document.getElementById('sidebarStages');el.innerHTML='';STAGES.forEach((s,i)=>{const ul=unlocked(i),comp=sDone(i),act=i===curS,pct=sPct(i);const row=document.createElement('div');row.className='stage-row'+(act?' active':'')+(comp?' done':'')+((!ul&&!act)?' locked':'');row.onclick=()=>{if(ul){switchStage(i,0);closeSidebar();}};row.innerHTML='<div class="sn">'+(comp?'✓':(i+1))+'</div><div class="st"><div class="st-name">'+s.title+'</div><div class="st-prog"><div class="pbar"><div class="pbar-f" style="width:'+pct+'%"></div></div><span class="pct">'+pct+'٪</span></div></div>';el.appendChild(row);if(act&&ul){const rb=document.createElement('button');rb.className='sb-reset';rb.textContent='↺ إعادة ضبط هذه المرحلة';rb.onclick=e=>{e.stopPropagation();resetCurrentStage();};el.appendChild(rb);}});const td=STAGES.length*7;let dd=0;STAGES.forEach((_,i)=>dd+=(progress[i]||[]).filter(v=>v).length);setEl('topbarProg',arNum(Math.round(dd/td*100))+'٪');}
+function buildKeyboard(){document.getElementById('kbLegend').innerHTML=Object.entries(FI).map(([k,v])=>'<div class="kbl-item"><div class="kbl-dot" style="background:'+v.color+'"></div>'+v.label+'</div>').join('');const kb=document.getElementById('keyboard');kb.innerHTML='';KB_ROWS.forEach(row=>{const rd=document.createElement('div');rd.className='krow';row.forEach(k=>{const d=document.createElement('div');if(k==='SPACE'){d.id='kSPACE';d.className='key spc';d.textContent='مسافة';d.style.color=FI.TH.color;}else{d.id='k'+k;d.className='key';const fc=KF[k]||'TH';d.style.color=FI[fc].color;d.textContent=k;if(BUMP.includes(k))d.classList.add('bump');}d.dataset.state='unlearned';d.addEventListener('click',()=>{if(active&&!done)processChar(k==='SPACE'?' ':k);else focusInput();});rd.appendChild(d);});kb.appendChild(rd);});}
+function updateKeyStates(){STAGES.forEach((s,i)=>s.newLetters.forEach(l=>{const el=document.getElementById('k'+l);if(!el)return;el.dataset.state=i<curS?'learned':(i===curS?'new':'unlearned');}));const sp=document.getElementById('kSPACE');if(sp)sp.dataset.state='learned';}
+function hlKey(ch){document.querySelectorAll('.key.nxt').forEach(k=>k.classList.remove('nxt'));if(!ch)return;const el=document.getElementById(ch===' '?'kSPACE':'k'+ch);if(el)el.classList.add('nxt');const fi=FI[KF[ch]||'TH'];const fn=document.getElementById('fiName');fn.textContent=fi.label;fn.style.color=fi.color;setEl('fiHand','— '+fi.hand);}
+function flashKey(ch,ok){const el=document.getElementById(ch===' '?'kSPACE':'k'+ch);if(!el)return;el.classList.remove('fok','fer');void el.offsetWidth;el.classList.add(ok?'fok':'fer');setTimeout(()=>el.classList.remove('fok','fer'),280);}
+function switchStage(si,di){stopTimer();curS=si;curD=di;active=false;done=false;charIdx=0;errors=0;typed=0;missMap={};const s=STAGES[si],d=s.drills[di];setEl('shBadge','المرحلة '+arNum(si+1));setEl('shTitle',s.title);setEl('shSub',s.sub);const nlp=document.getElementById('nlp');if(!s.newLetters.length)nlp.classList.add('hidden');else{nlp.classList.remove('hidden');document.getElementById('nlChips').innerHTML=s.newLetters.map(l=>{const col=FI[KF[l]||'TH'].color;return '<div class="lchip" style="color:'+col+';border-color:'+col+';background:'+col+'18">'+l+'</div>';}).join('');document.getElementById('ftags').innerHTML=[...new Set(s.fingers)].map(f=>'<div class="ftag"><div class="fdot" style="background:'+FI[f].color+'"></div>'+FI[f].label+'</div>').join('');}buildDrillTabs(si,di);buildCriteria(d);setEl('sWPM','٠');setEl('sAcc','١٠٠٪');setEl('sTime','٠:٠٠');setEl('sErr','٠');document.getElementById('pf').style.width='0%';renderText(d.txt);hlKey(d.txt[0]);show('overlay');setEl('ovSub',s.intro);updateKeyStates();hide('roverlay');buildSidebar();saveAll();}
+function buildDrillTabs(si,di){const el=document.getElementById('drillTabs');el.innerHTML='';STAGES[si].drills.forEach((dr,i)=>{const p=progress[si]||[];const btn=document.createElement('button');btn.className='dtab'+(p[i]?' done':'')+(i===di?' active':'');const bk=best[si+'-'+i];btn.innerHTML=dr.lbl+'<span class="drq">'+dr.acc+'٪'+(dr.wpm>0?' / '+dr.wpm:'')+(bk?' • ⭐'+bk.wpm:'')+'</span>';btn.onclick=()=>{if(!active||done){hide('roverlay');switchStage(si,i);}};el.appendChild(btn);});}
+function buildCriteria(d){document.getElementById('critBox').innerHTML='<div class="crit">🎯 الدقة: <span class="cv">'+arNum(d.acc)+'٪</span></div>'+(d.wpm>0?'<div class="crit">⚡ السرعة: <span class="cv">'+arNum(d.wpm)+' ك/د</span></div>':'')+'<div class="crit">🚫 لا مسح — الأخطاء نهائية</div>';}
+function renderText(txt){const el=document.getElementById('td');el.innerHTML='';for(let i=0;i<txt.length;i++){const sp=document.createElement('span');sp.className='ch'+(i===0?' cur':'');sp.id='c'+i;sp.textContent=txt[i]===' '?'\u00A0':txt[i];el.appendChild(sp);}}
+function startTimer(){startTime=Date.now();timerInt=setInterval(tick,250);}
+function stopTimer(){if(timerInt){clearInterval(timerInt);timerInt=null;}}
+function tick(){if(!startTime)return;const secs=(Date.now()-startTime)/1000;setEl('sTime',arNum(Math.floor(secs/60))+':'+pad2(Math.floor(secs%60)));setEl('sWPM',arNum(secs>0?Math.round((typed/5)/(secs/60)):0));}
+const hi=document.getElementById('hiddenInput');
+function focusInput(){try{hi.focus({preventScroll:true});}catch(e){hi.focus();}}
+function beginSession(){const ov=document.getElementById('overlay');if(ov.classList.contains('hidden'))return;ov.classList.add('hidden');active=true;startTimer();focusInput();}
+hi.addEventListener('beforeinput',e=>{if(done)return;if(e.inputType&&e.inputType.indexOf('delete')===0){e.preventDefault();return;}if(e.inputType==='insertText'&&e.data){e.preventDefault();if(!active)beginSession();for(const ch of e.data)processChar(ch);hi.value='';}});
+hi.addEventListener('input',()=>{hi.value='';});
+document.addEventListener('keydown',e=>{if(done)return;if(['Backspace','Tab','Enter'].includes(e.key))e.preventDefault();if(!active&&(e.key.length===1||e.key===' '))beginSession();focusInput();});
+document.getElementById('overlay').addEventListener('click',beginSession);
+document.getElementById('textPanel').addEventListener('click',()=>{if(!active)beginSession();else focusInput();});
+function processChar(ch){const txt=STAGES[curS].drills[curD].txt;if(charIdx>=txt.length)return;if(!startTime){startTime=Date.now();if(!timerInt)timerInt=setInterval(tick,250);}const exp=txt[charIdx];const el=document.getElementById('c'+charIdx);typed++;const ok=ch===exp;el.className='ch '+(ok?'ok':'er');if(!ok){errors++;setEl('sErr',arNum(errors));const key=exp===' '?'مسافة':exp;missMap[key]=(missMap[key]||0)+1;}flashKey(exp,ok);setEl('sAcc',arNum(Math.round(((typed-errors)/typed)*100))+'٪');charIdx++;document.getElementById('pf').style.width=(charIdx/txt.length*100)+'%';if(charIdx<txt.length){document.getElementById('c'+charIdx).classList.add('cur');hlKey(txt[charIdx]);}else{hlKey(null);finish();}}
+function finish(){done=true;stopTimer();const secs=(Date.now()-startTime)/1000;const wpm=secs>0?Math.round((typed/5)/(secs/60)):0;const acc=typed>0?Math.round(((typed-errors)/typed)*100):100;const m=Math.floor(secs/60),s=Math.floor(secs%60);const d=STAGES[curS].drills[curD];const passed=acc>=d.acc&&(d.wpm===0||wpm>=d.wpm);setEl('rWPM',wpm);setEl('rAcc',acc+'%');setEl('rTime',m+':'+String(s).padStart(2,'0'));setEl('rErr',errors);const bk=best[curS+'-'+curD]||{wpm:0,acc:0};const nbW=wpm>bk.wpm,nbA=acc>bk.acc;best[curS+'-'+curD]={wpm:Math.max(wpm,bk.wpm),acc:Math.max(acc,bk.acc)};setEl('rWPMbest',nbW?'⭐ أفضل!':('أفضل: '+best[curS+'-'+curD].wpm));setEl('rAccbest',nbA?'⭐ أفضل!':('أفضل: '+best[curS+'-'+curD].acc+'%'));const pk=Object.entries(missMap).sort((a,b)=>b[1]-a[1]).slice(0,5);const pkEl=document.getElementById('problemKeys');if(pk.length){pkEl.classList.remove('hidden');document.getElementById('pkChips').innerHTML=pk.map(([l,n])=>'<div class="pk-chip"><span class="pk-l">'+l+'</span><span class="pk-n">'+arNum(n)+' خطأ</span></div>').join('');}else pkEl.classList.add('hidden');const card=document.getElementById('rcard');card.className='rcard '+(passed?'pass':'fail');const rt=document.getElementById('rt');rt.className='rt '+(passed?'pass':'fail');const hasND=curD<6,hasNS=curS<STAGES.length-1;if(passed){progress[curS][curD]=true;saveAll();setEl('ri','🏆');setEl('rt','أحسنت!');let msg='دقة '+acc+'٪';if(wpm>0)msg+=' — سرعة '+wpm+' ك/د';if(hasND){msg+='. التمرين التالي أصعب — استعد!';show('btnNextDrill');hide('btnNextStage');}else if(sDone(curS)&&hasNS){msg+=' 🎉 أتممت المرحلة!';hide('btnNextDrill');show('btnNextStage');}else if(!hasNS&&sDone(curS)){msg+=' 🌟 أتممت المنهج كاملاً — أنت محترف!';hide('btnNextDrill');hide('btnNextStage');}setEl('rmsg',msg);}else{saveAll();setEl('ri','💪');setEl('rt','حاول مجدداً!');let msg='';if(acc<d.acc)msg+='الدقة '+acc+'٪ والمطلوب '+d.acc+'٪. ';if(d.wpm>0&&wpm<d.wpm)msg+='السرعة '+wpm+' ك/د والمطلوب '+d.wpm+' ك/د. ';msg+='ركّز على الأحرف أعلاه — التكرار مفتاح الإتقان.';setEl('rmsg',msg);hide('btnNextDrill');hide('btnNextStage');}show('roverlay');buildSidebar();}
+function retry(){hide('roverlay');switchStage(curS,curD);}
+function nextDrill(){hide('roverlay');switchStage(curS,curD+1);}
+function nextStage(){hide('roverlay');switchStage(curS+1,0);}
+function resetCurrentStage(){if(!confirm('هل تريد إعادة ضبط هذه المرحلة كاملاً؟'))return;progress[curS]=Array(7).fill(false);for(let i=0;i<7;i++)delete best[curS+'-'+i];saveAll();hide('roverlay');switchStage(curS,0);}
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('scrim').classList.add('show');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('scrim').classList.remove('show');}
+document.getElementById('hamburger').addEventListener('click',openSidebar);
+document.getElementById('scrim').addEventListener('click',closeSidebar);
+const AN=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const arN=c=>(c>='0'&&c<='9')?AN[+c]:c;
+const arNum=n=>String(n).split('').map(arN).join('');
+const pad2=n=>String(n).padStart(2,'0').split('').map(arN).join('');
+function setEl(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+function show(id){document.getElementById(id).classList.remove('hidden');}
+function hide(id){document.getElementById(id).classList.add('hidden');}
+loadAll();buildKeyboard();buildSidebar();switchStage(curS,curD);
+</script>
+</body>
+</html>
